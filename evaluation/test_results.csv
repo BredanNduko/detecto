@@ -1,0 +1,13 @@
+image,ground_truth_people,detected_people,matched_people,false_positives,missed_people,average_confidence,inference_ms,decode_ms,total_ms,image_width,image_height,file_size_bytes,status,notes
+crowd_13_a.jpg,13,8,7,1,6,0.6814,1481.74,10.23,1493.8,640,425,160116,ok,"Dense crowd, many small instances"
+crowd_13_b.jpg,13,8,6,2,7,0.6666,133.98,4.34,139.61,640,480,211700,ok,Crowd with heavy occlusion | 1 crowd-labelled region(s) excluded from the count
+crowd_13_c.jpg,13,11,8,3,5,0.7445,93.51,4.4,98.96,640,426,279661,ok,"Street crowd, mixed scales | 1 crowd-labelled region(s) excluded from the count"
+no_people_01.jpg,0,0,,0,,,154.67,4.89,160.42,586,640,335861,ok,No people (interior)
+no_people_02.jpg,0,0,,0,,,92.79,3.3,96.84,640,427,124713,ok,No people (animals only)
+no_people_03.jpg,0,0,,0,,,91.8,2.86,95.67,640,457,158661,ok,No people (objects)
+no_people_04.jpg,0,0,,0,,,92.33,3.31,96.36,640,480,173131,ok,No people (pets)
+no_people_05.jpg,0,0,,0,,,110.78,2.2,113.7,427,640,77539,ok,No people (still life)
+single_person_01.jpg,1,1,1,0,0,0.8976,131.58,4.2,137.13,478,640,263011,ok,"Single person, dim indoor lighting"
+small_group_03.jpg,3,2,2,0,1,0.875,90.49,4.05,95.71,640,480,180088,ok,"Three people, partial occlusion"
+two_people_01.jpg,2,3,2,1,0,0.6255,114.47,2.48,117.83,640,536,80740,ok,"Two people, large in frame"
+two_people_02.jpg,2,1,1,0,1,0.6797,85.63,2.99,89.31,640,426,161811,ok,"Two people, outdoor scene"
