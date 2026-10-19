@@ -1,0 +1,42 @@
+{
+  "run": {
+    "timestamp_utc": "2026-10-13T09:34:25Z",
+    "model": "yolov8n.pt",
+    "confidence_threshold": 0.5,
+    "inference_max_dimension": 1280,
+    "inference_image_size": 640,
+    "iou_match_threshold": 0.5,
+    "image_directory": "/home/user/detecto/frontend/public/samples",
+    "python": "3.12.3",
+    "platform": "Linux 6.18.15",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "torch_device": "auto (cpu)"
+  },
+  "totals": {
+    "images_total": 12,
+    "images_processed": 12,
+    "images_failed": 0,
+    "ground_truth_people": 47,
+    "detected_people": 34,
+    "predicted_boxes": 34,
+    "matched_people": 27,
+    "false_positives": 7,
+    "missed_people": 20
+  },
+  "metrics": {
+    "recall_percent": 72.34,
+    "false_positive_count": 7,
+    "fp_rate_percent_of_predictions": 20.59,
+    "fp_rate_percent_of_ground_truth": 14.89,
+    "average_inference_ms": 222.81,
+    "average_decode_ms": 4.1,
+    "average_total_ms": 227.95,
+    "average_confidence": 0.7111,
+    "reliability_percent": 100.0,
+    "precision_percent_iou50": 79.41,
+    "recall_percent_iou50": 57.45,
+    "f1_percent_iou50": 66.67
+  },
+  "failures": []
+}
