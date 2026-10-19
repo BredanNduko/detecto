@@ -1,0 +1,416 @@
+{
+  "source": "COCO val2017 (instances_val2017.json)",
+  "license_note": "COCO images are used under the dataset's terms; see https://cocodataset.org/#termsofuse . Annotations are used only to compute evaluation metrics for this academic project.",
+  "counting_rule": "Person instances with iscrowd=0 only.",
+  "images": [
+    {
+      "file": "single_person_01.jpg",
+      "coco_image_id": 7088,
+      "coco_url": "http://images.cocodataset.org/val2017/000000007088.jpg",
+      "expected_people": 1,
+      "image_width": 478,
+      "image_height": 640,
+      "boxes": [
+        [
+          179.05,
+          208.22,
+          276.78,
+          462.51
+        ]
+      ],
+      "note": "Single person, dim indoor lighting"
+    },
+    {
+      "file": "two_people_01.jpg",
+      "coco_image_id": 11051,
+      "coco_url": "http://images.cocodataset.org/val2017/000000011051.jpg",
+      "expected_people": 2,
+      "image_width": 640,
+      "image_height": 536,
+      "boxes": [
+        [
+          249.33,
+          77.09,
+          634.77,
+          536.0
+        ],
+        [
+          7.23,
+          2.41,
+          393.87,
+          527.57
+        ]
+      ],
+      "note": "Two people, large in frame"
+    },
+    {
+      "file": "two_people_02.jpg",
+      "coco_image_id": 139,
+      "coco_url": "http://images.cocodataset.org/val2017/000000000139.jpg",
+      "expected_people": 2,
+      "image_width": 640,
+      "image_height": 426,
+      "boxes": [
+        [
+          412.8,
+          157.61,
+          465.85,
+          295.62
+        ],
+        [
+          384.43,
+          172.21,
+          399.55,
+          207.95
+        ]
+      ],
+      "note": "Two people, outdoor scene"
+    },
+    {
+      "file": "small_group_03.jpg",
+      "coco_image_id": 8021,
+      "coco_url": "http://images.cocodataset.org/val2017/000000008021.jpg",
+      "expected_people": 3,
+      "image_width": 640,
+      "image_height": 480,
+      "boxes": [
+        [
+          3.24,
+          255.14,
+          309.19,
+          478.92
+        ],
+        [
+          435.33,
+          285.21,
+          640.0,
+          480.0
+        ],
+        [
+          244.3,
+          101.17,
+          441.26,
+          368.07
+        ]
+      ],
+      "note": "Three people, partial occlusion"
+    },
+    {
+      "file": "crowd_13_a.jpg",
+      "coco_image_id": 4134,
+      "coco_url": "http://images.cocodataset.org/val2017/000000004134.jpg",
+      "expected_people": 13,
+      "image_width": 640,
+      "image_height": 425,
+      "boxes": [
+        [
+          236.85,
+          45.84,
+          584.49,
+          420.22
+        ],
+        [
+          42.98,
+          44.95,
+          320.9,
+          419.33
+        ],
+        [
+          258.35,
+          165.18,
+          275.9,
+          203.15
+        ],
+        [
+          303.16,
+          123.28,
+          333.86,
+          270.06
+        ],
+        [
+          469.45,
+          109.7,
+          527.65,
+          180.79
+        ],
+        [
+          576.43,
+          106.5,
+          636.67,
+          316.14
+        ],
+        [
+          0.0,
+          110.49,
+          70.67,
+          269.99
+        ],
+        [
+          257.78,
+          186.07,
+          310.71,
+          269.81
+        ],
+        [
+          190.53,
+          118.99,
+          231.03,
+          255.09
+        ],
+        [
+          237.06,
+          129.38,
+          266.41,
+          206.45
+        ],
+        [
+          516.28,
+          142.08,
+          537.44,
+          180.95
+        ],
+        [
+          551.31,
+          149.57,
+          640.0,
+          425.0
+        ],
+        [
+          346.56,
+          136.92,
+          382.22,
+          200.42
+        ]
+      ],
+      "note": "Dense crowd, many small instances"
+    },
+    {
+      "file": "crowd_13_b.jpg",
+      "coco_image_id": 5001,
+      "coco_url": "http://images.cocodataset.org/val2017/000000005001.jpg",
+      "expected_people": 13,
+      "image_width": 640,
+      "image_height": 480,
+      "boxes": [
+        [
+          10.79,
+          32.63,
+          69.03,
+          201.98
+        ],
+        [
+          225.44,
+          255.64,
+          352.72,
+          480.0
+        ],
+        [
+          77.25,
+          244.56,
+          190.55,
+          479.82
+        ],
+        [
+          41.08,
+          95.68,
+          148.11,
+          474.05
+        ],
+        [
+          119.23,
+          81.44,
+          188.49,
+          269.61
+        ],
+        [
+          50.81,
+          58.55,
+          135.49,
+          142.52
+        ],
+        [
+          171.19,
+          31.06,
+          251.57,
+          185.54
+        ],
+        [
+          297.02,
+          50.13,
+          355.42,
+          137.36
+        ],
+        [
+          211.45,
+          88.41,
+          335.12,
+          281.42
+        ],
+        [
+          354.88,
+          91.69,
+          517.75,
+          470.29
+        ],
+        [
+          434.75,
+          40.93,
+          505.61,
+          160.61
+        ],
+        [
+          424.99,
+          22.65,
+          469.21,
+          93.84
+        ],
+        [
+          208.12,
+          61.3,
+          297.51,
+          210.0
+        ]
+      ],
+      "note": "Crowd with heavy occlusion | 1 crowd-labelled region(s) excluded from the count"
+    },
+    {
+      "file": "crowd_13_c.jpg",
+      "coco_image_id": 18380,
+      "coco_url": "http://images.cocodataset.org/val2017/000000018380.jpg",
+      "expected_people": 13,
+      "image_width": 640,
+      "image_height": 426,
+      "boxes": [
+        [
+          296.02,
+          64.12,
+          359.16,
+          130.01
+        ],
+        [
+          0.96,
+          168.19,
+          129.24,
+          419.96
+        ],
+        [
+          67.47,
+          151.67,
+          176.4,
+          409.61
+        ],
+        [
+          487.27,
+          133.07,
+          640.0,
+          426.0
+        ],
+        [
+          454.33,
+          184.88,
+          534.14,
+          343.76
+        ],
+        [
+          395.53,
+          137.33,
+          456.66,
+          250.76
+        ],
+        [
+          187.67,
+          133.85,
+          236.84,
+          238.86
+        ],
+        [
+          220.45,
+          78.45,
+          264.92,
+          173.8
+        ],
+        [
+          379.91,
+          63.68,
+          459.69,
+          199.47
+        ],
+        [
+          370.46,
+          76.96,
+          407.36,
+          168.94
+        ],
+        [
+          227.84,
+          121.58,
+          278.58,
+          215.39
+        ],
+        [
+          226.29,
+          31.44,
+          280.87,
+          118.11
+        ],
+        [
+          140.16,
+          102.58,
+          233.97,
+          303.44
+        ]
+      ],
+      "note": "Street crowd, mixed scales | 1 crowd-labelled region(s) excluded from the count"
+    },
+    {
+      "file": "no_people_01.jpg",
+      "coco_image_id": 285,
+      "coco_url": "http://images.cocodataset.org/val2017/000000000285.jpg",
+      "expected_people": 0,
+      "image_width": 586,
+      "image_height": 640,
+      "boxes": [],
+      "note": "No people (interior)"
+    },
+    {
+      "file": "no_people_02.jpg",
+      "coco_image_id": 2157,
+      "coco_url": "http://images.cocodataset.org/val2017/000000002157.jpg",
+      "expected_people": 0,
+      "image_width": 640,
+      "image_height": 427,
+      "boxes": [],
+      "note": "No people (animals only)"
+    },
+    {
+      "file": "no_people_03.jpg",
+      "coco_image_id": 20247,
+      "coco_url": "http://images.cocodataset.org/val2017/000000020247.jpg",
+      "expected_people": 0,
+      "image_width": 640,
+      "image_height": 457,
+      "boxes": [],
+      "note": "No people (objects)"
+    },
+    {
+      "file": "no_people_04.jpg",
+      "coco_image_id": 39769,
+      "coco_url": "http://images.cocodataset.org/val2017/000000039769.jpg",
+      "expected_people": 0,
+      "image_width": 640,
+      "image_height": 480,
+      "boxes": [],
+      "note": "No people (pets)"
+    },
+    {
+      "file": "no_people_05.jpg",
+      "coco_image_id": 6818,
+      "coco_url": "http://images.cocodataset.org/val2017/000000006818.jpg",
+      "expected_people": 0,
+      "image_width": 427,
+      "image_height": 640,
+      "boxes": [],
+      "note": "No people (still life)"
+    }
+  ]
+}
