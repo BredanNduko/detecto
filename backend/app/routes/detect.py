@@ -22,6 +22,14 @@ async def detect(
     request: Request,
     file: UploadFile = File(..., description="JPEG or PNG image to analyse"),
     annotate: bool = Form(True, description="Return a base64 annotated image"),
+    confidence_threshold: float | None = Form(
+        None,
+        description=(
+            "Optional per-request confidence floor. Values outside 0.0–1.0 are "
+            "clamped by the service, so a misconfigured slider never raises. "
+            "Overrides CONFIDENCE_THRESHOLD for this call only."
+        ),
+    ),
 ) -> DetectionResponse:
     """Detect people in an uploaded image.
 
@@ -56,6 +64,7 @@ async def detect(
         data,
         source_filename=file.filename,
         annotate=annotate,
+        confidence_threshold=confidence_threshold,
     )
     logger.info(
         "Detected %s person(s) in %s (%.2f ms)",

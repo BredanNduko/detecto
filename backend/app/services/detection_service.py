@@ -28,6 +28,17 @@ from app.utils.preprocessing import annotate_image, prepare_for_inference
 logger = logging.getLogger("detecto.service")
 
 
+def _normalise_threshold(value: float | None) -> float | None:
+    """Return a clamped threshold, or None when the caller did not specify one.
+
+    Clamping keeps the filter honest even if a client sends 1.5 or -0.2: the
+    service never raises on an out-of-range slider value, it just snaps it.
+    """
+    if value is None:
+        return None
+    return min(1.0, max(0.0, float(value)))
+
+
 class DetectorLike(Protocol):
     """Structural type covering PersonDetector and StubDetector."""
 
@@ -65,8 +76,14 @@ class DetectionService:
         source_filename: str | None = None,
         annotate: bool | None = None,
         persist: bool = True,
+        confidence_threshold: float | None = None,
     ) -> ServiceResult:
         """Run the whole pipeline for one uploaded image.
+
+        ``confidence_threshold`` is an optional per-request override. When set
+        it is clamped to [0.0, 1.0] and applied *after* inference, so the shared
+        detector is never mutated: two concurrent requests can each filter the
+        same model output at different floors without racing.
 
         Raises:
             ImageValidationError: the payload is not a usable image.
@@ -87,6 +104,17 @@ class DetectionService:
 
         # 3. Infer. inference_ms covers the model call only.
         result: InferenceResult = self.detector.predict(prepared.array, scale=prepared.scale)
+
+        # 3b. Optional per-request confidence filter. Applied after inference so
+        # the detector instance stays immutable and thread-safe across requests.
+        threshold = _normalise_threshold(confidence_threshold)
+        if threshold is not None and result.detections:
+            result = InferenceResult(
+                detections=[d for d in result.detections if d.confidence >= threshold],
+                inference_ms=result.inference_ms,
+                image_width=result.image_width,
+                image_height=result.image_height,
+            )
 
         # 4. Summarise.
         average_confidence = result.average_confidence

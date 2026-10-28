@@ -14,11 +14,14 @@ from PIL import Image
 from tests.conftest import make_image_bytes
 
 
-def _upload(client, data, filename="frame.jpg", content_type="image/jpeg", annotate=True):
+def _upload(client, data, filename="frame.jpg", content_type="image/jpeg", annotate=True, threshold=None):
+    form = {"annotate": str(annotate).lower()}
+    if threshold is not None:
+        form["confidence_threshold"] = str(threshold)
     return client.post(
         "/detect",
         files={"file": (filename, data, content_type)},
-        data={"annotate": str(annotate).lower()},
+        data=form,
     )
 
 
@@ -84,6 +87,57 @@ def test_annotation_can_be_disabled(client, jpeg_bytes):
     body = _upload(client, jpeg_bytes, annotate=False).json()
     assert body["annotated_image"] is None
     assert body["count"] == 2
+
+
+def test_per_request_confidence_threshold_filters_detections(client, jpeg_bytes):
+    """A threshold above the weakest detection drops it from the response."""
+    full = _upload(client, jpeg_bytes).json()
+    assert full["count"] == 2
+    lowest = min(d["confidence"] for d in full["detections"])
+
+    # Pick a floor strictly between the two confidences so exactly one survives.
+    floor = (lowest + 0.94) / 2
+    body = _upload(client, jpeg_bytes, threshold=floor).json()
+    assert body["count"] == 1
+    assert body["detections"][0]["confidence"] >= floor
+    assert body["average_confidence"] == body["detections"][0]["confidence"]
+
+
+def test_threshold_at_zero_keeps_everything(client, jpeg_bytes):
+    full = _upload(client, jpeg_bytes).json()
+    body = _upload(client, jpeg_bytes, threshold=0.0).json()
+    assert body["count"] == full["count"]
+    assert [d["confidence"] for d in body["detections"]] == [
+        d["confidence"] for d in full["detections"]
+    ]
+
+
+def test_threshold_at_one_keeps_only_perfect_detections(client, jpeg_bytes):
+    body = _upload(client, jpeg_bytes, threshold=1.0).json()
+    assert body["count"] == 0
+    assert body["detections"] == []
+    assert body["average_confidence"] is None
+
+
+def test_threshold_above_one_is_clamped_to_one(client, jpeg_bytes):
+    """An out-of-range slider value must not raise; the server clamps it."""
+    body = _upload(client, jpeg_bytes, threshold=1.5).json()
+    assert body["count"] == 0
+    assert body["average_confidence"] is None
+
+
+def test_threshold_below_zero_is_clamped_to_zero(client, jpeg_bytes):
+    full = _upload(client, jpeg_bytes).json()
+    body = _upload(client, jpeg_bytes, threshold=-0.3).json()
+    assert body["count"] == full["count"]
+
+
+def test_threshold_does_not_mutate_shared_detector(client, jpeg_bytes):
+    """Two calls at different floors must both work; the detector is immutable."""
+    low = _upload(client, jpeg_bytes, threshold=0.0).json()
+    high = _upload(client, jpeg_bytes, threshold=0.95).json()
+    assert low["count"] == 2
+    assert high["count"] <= 1
 
 
 def test_png_upload_is_accepted_without_annotation(client, png_bytes):
@@ -156,3 +210,48 @@ def test_health_reports_model_readiness(client):
     body = client.get("/health").json()
     assert body["status"] == "ok"
     assert body["model_ready"] is True
+
+
+def test_service_filters_by_per_request_threshold(client, jpeg_bytes):
+    """The service layer filters detections without mutating the detector."""
+    service = client.app.state.service
+    full = service.detect(jpeg_bytes, source_filename="t.jpg", annotate=False)
+    assert full.response.count == 2
+
+    lowest = min(d.confidence for d in full.response.detections)
+    floor = (lowest + 0.94) / 2
+    filtered = service.detect(
+        jpeg_bytes, source_filename="t.jpg", annotate=False, confidence_threshold=floor
+    )
+    assert filtered.response.count == 1
+    assert filtered.response.detections[0].confidence >= floor
+
+    # The detector itself is untouched: a fresh call without a threshold
+    # still sees both detections.
+    again = service.detect(jpeg_bytes, source_filename="t.jpg", annotate=False)
+    assert again.response.count == 2
+
+
+def test_service_normalises_out_of_range_thresholds(client, jpeg_bytes):
+    """Clamping happens in the service, so a bad slider value never raises."""
+    service = client.app.state.service
+    full = service.detect(jpeg_bytes, source_filename="t.jpg", annotate=False)
+
+    too_high = service.detect(
+        jpeg_bytes, source_filename="t.jpg", annotate=False, confidence_threshold=5.0
+    )
+    assert too_high.response.count == 0
+
+    too_low = service.detect(
+        jpeg_bytes, source_filename="t.jpg", annotate=False, confidence_threshold=-0.5
+    )
+    assert too_low.response.count == full.response.count
+
+
+def test_service_none_threshold_uses_detector_default(client, jpeg_bytes):
+    """Omitting the threshold falls back to the detector's configured floor."""
+    service = client.app.state.service
+    result = service.detect(jpeg_bytes, source_filename="t.jpg", annotate=False)
+    # The stub detector's default threshold is 0.5 and both stub detections
+    # are above it, so count must be 2 -- identical to a threshold=None call.
+    assert result.response.count == 2
