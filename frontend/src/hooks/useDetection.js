@@ -7,6 +7,10 @@ import { detectSample } from '../api/detect.js';
  * The `busy` guard is the important part: while a request is in flight a second
  * call is ignored, so rapid clicks or double-drops can never queue up duplicate
  * inferences on the server.
+ *
+ * `run` forwards an optional options object to the API runner thunk, so callers
+ * can pass a per-request confidence threshold without the hook knowing about
+ * the multipart form.
  */
 export function useDetection() {
   const [result, setResult] = useState(null);
@@ -19,13 +23,13 @@ export function useDetection() {
     inFlight.current = false;
   }, []);
 
-  const run = useCallback(async (runner, label) => {
+  const run = useCallback(async (runner, label, options) => {
     if (inFlight.current) return null;
     inFlight.current = true;
     setBusy(true);
     setError(null);
     try {
-      const data = await runner();
+      const data = await runner(options);
       setResult(data);
       setSourceLabel(label ?? null);
       return data;
@@ -41,7 +45,10 @@ export function useDetection() {
     }
   }, []);
 
-  const runSample = useCallback((fileName) => run(() => detectSample(fileName), fileName), [run]);
+  const runSample = useCallback(
+    (fileName, options) => run(() => detectSample(fileName, options), fileName, options),
+    [run],
+  );
 
   const reset = useCallback(() => {
     setResult(null);

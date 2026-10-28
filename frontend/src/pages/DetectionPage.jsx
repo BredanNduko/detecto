@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import DetectionCanvas from '../components/DetectionCanvas.jsx';
 import DetectionTable from '../components/DetectionTable.jsx';
 import ErrorMessage from '../components/ErrorMessage.jsx';
@@ -9,11 +9,23 @@ import { useDetection } from '../hooks/useDetection.js';
 import { SAMPLE_IMAGES } from '../utils/sampleImages.js';
 import { formatMs, formatTimestamp } from '../utils/formatters.js';
 
+const DEFAULT_THRESHOLD = 0.5;
+
 export default function DetectionPage() {
   const { result, error, busy, sourceLabel, run, setError } = useDetection();
   const [previewUrl, setPreviewUrl] = useState(null);
   const [showBoxes, setShowBoxes] = useState(true);
   const [view, setView] = useState('overlay'); // 'overlay' | 'annotated'
+  const [threshold, setThreshold] = useState(DEFAULT_THRESHOLD);
+  const [thresholdEnabled, setThresholdEnabled] = useState(false);
+
+  // The options object is recreated per render but its contents are what matter:
+  // the runner thunk captures it at call time, so a slider change between
+  // renders is harmless.
+  const thresholdOptions = useMemo(
+    () => (thresholdEnabled ? { confidenceThreshold: threshold } : {}),
+    [thresholdEnabled, threshold],
+  );
 
   // The page owns the image URL so the overlay canvas can be scaled against the
   // natural size of exactly the image that was sent.
@@ -21,11 +33,12 @@ export default function DetectionPage() {
     async (runner, label, url) => {
       setPreviewUrl(url ?? null);
       setView('overlay');
-      await run(runner, label);
+      await run(runner, label, thresholdOptions);
     },
-    [run],
+    [run, thresholdOptions],
   );
 
+  const thresholdPercent = Math.round(threshold * 100);
   const hasAnnotation = result?.annotated_image != null;
   const src = view === 'annotated' && hasAnnotation
     ? `data:image/jpeg;base64,${result.annotated_image}`
@@ -71,6 +84,37 @@ export default function DetectionPage() {
                     />
                     Boxes
                   </label>
+                  <label className="toggle">
+                    <input
+                      type="checkbox"
+                      checked={thresholdEnabled}
+                      onChange={(event) => setThresholdEnabled(event.target.checked)}
+                      disabled={busy}
+                    />
+                    Confidence filter
+                  </label>
+                  {thresholdEnabled ? (
+                    <div className="confidence-slider">
+                      <div className="confidence-slider__row">
+                        <span className="confidence-slider__label">Min confidence</span>
+                        <span className="confidence-slider__value">{thresholdPercent}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={1}
+                        value={thresholdPercent}
+                        disabled={busy}
+                        style={{ ['--p']: `${thresholdPercent}%` }}
+                        onChange={(event) => setThreshold(Number(event.target.value) / 100)}
+                      />
+                      <p className="confidence-slider__hint">
+                        Detections below this value are discarded after inference. Only the
+                        current request is affected; the server's default threshold is unchanged.
+                      </p>
+                    </div>
+                  ) : null}
                   {hasAnnotation ? (
                     <div className="segmented" role="group" aria-label="Image view">
                       <button

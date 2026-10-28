@@ -18,7 +18,7 @@ function sampleUrl(file) {
  * validation happens first so the user gets an instant, specific message
  * instead of a round trip.
  */
-export default function ImageUploader({ samples = [], onDetect, busy = false, onError }) {
+export default function ImageUploader({ samples = [], onDetect, busy = false, onError, options = {} }) {
   const [preview, setPreview] = useState(null);
   const [file, setFile] = useState(null);
   const [dragging, setDragging] = useState(false);
@@ -72,8 +72,8 @@ export default function ImageUploader({ samples = [], onDetect, busy = false, on
       return;
     }
     setLocalError(null);
-    onDetect?.(() => detectImage(file), file.name, preview?.url);
-  }, [file, onDetect, preview]);
+    onDetect?.(() => detectImage(file, options), file.name, preview?.url, options);
+  }, [file, onDetect, preview, options]);
 
   const detectSampleImage = useCallback(
     (sample) => {
@@ -85,9 +85,14 @@ export default function ImageUploader({ samples = [], onDetect, busy = false, on
       });
       // Demo frames are detected with annotate=false: the client-side canvas
       // overlay draws the boxes, which is what proves coordinate scaling works.
-      onDetect?.(() => detectSample(sample.file, { annotate: false }), sample.file, sampleUrl(sample.file));
+      onDetect?.(
+        () => detectSample(sample.file, { annotate: false, ...options }),
+        sample.file,
+        sampleUrl(sample.file),
+        options,
+      );
     },
-    [onDetect],
+    [onDetect, options],
   );
 
   const clear = useCallback(() => {
